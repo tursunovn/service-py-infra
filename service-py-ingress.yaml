@@ -1,0 +1,40 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: service-py-ingress
+  namespace: service-py
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: service-py.local
+    http:
+      paths:
+      - path: /ping
+        pathType: Prefix
+        backend:
+          service:
+            name: service-py
+            port:
+              number: 2023
+      - path: /metrics
+        pathType: Prefix
+        backend:
+          service:
+            name: service-py
+            port:
+              number: 2023
+      - path: /users
+        pathType: Prefix
+        backend:
+          service:
+            name: service-py
+            port:
+              number: 2023
+      - path: /cache
+        pathType: Prefix
+        backend:
+          service:
+            name: service-py
+            port:
+              number: 2023
+

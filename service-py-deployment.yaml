@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-py
+  namespace: service-py
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: service-py
+  template:
+    metadata:
+      labels:
+        app: service-py
+    spec:
+      containers:
+      - name: service-py
+        image: servicepy-service-py:latest
+        imagePullPolicy: Never
+        env:
+          - name: POSTGRES_HOST
+            value: service-py-postgres
+          - name: POSTGRES_PORT
+            value: "5432"
+          - name: POSTGRES_DB
+            value: testdb
+          - name: POSTGRES_USER
+            value: testuser
+          - name: POSTGRES_PASSWORD
+            value: testpass
+          - name: REDIS_HOST
+            value: service-py-redis
+          - name: REDIS_PORT
+            value: "6379"
+        ports:
+          - containerPort: 2023
+        command: ["./wait-for-it.sh", "service-py-postgres:5432", "--", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "2023"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-py
+  namespace: service-py
+spec:
+  selector:
+    app: service-py
+  ports:
+    - port: 2023
+      targetPort: 2023
+  type: ClusterIP
+
